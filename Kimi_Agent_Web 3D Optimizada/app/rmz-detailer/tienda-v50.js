@@ -132,3 +132,8 @@ catalogo.forEach((p,i)=>{
  };
 });
 })();
+
+// Checkout appearance only.
+const rmPayStyle=document.createElement('style');
+rmPayStyle.textContent=`#pedido .acciones #rmPay{background:#635bff;border:1px solid #8079ff;color:#fff;border-radius:12px;box-shadow:0 4px 14px #635bff40;min-height:58px;transition:background .18s,transform .18s;gap:4px}#pedido .acciones #rmPay::after{content:'stripe';font:bold 17px/1 Arial;letter-spacing:-.7px;color:#fff}#pedido .acciones #rmPay:hover:not(:disabled){background:#5148e5}#pedido .acciones #rmPay:active:not(:disabled){transform:scale(.98)}#pedido .acciones #rmPay:focus-visible{outline:3px solid #a5a0ff;outline-offset:3px}#pedido .acciones #rmPay:disabled{opacity:.55;box-shadow:none;cursor:not-allowed}`;
+document.head.append(rmPayStyle);
