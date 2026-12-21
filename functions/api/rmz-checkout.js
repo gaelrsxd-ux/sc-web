@@ -44,7 +44,7 @@ export async function onRequestPost({request,env}){
  try{res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+key,'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});}catch{return fail(504)}
  if(res.status===400){
    const {error}=await res.json().catch(()=>({}));
-   const problem=reason=>Response.json({error:'checkout_unavailable',reason},{status:502,headers:{'Cache-Control':'no-store'}});
+   const problem=reason=>Response.json({error:'checkout_unavailable',reason},{status:({NOMBRE:409,ACTIVACION:412,PERMISOS:424,TARJETAS:406,MONEDA:415,URL:421,ARTICULOS:422,TELEFONO:428,VERSION:426})[reason]||422,headers:{'Cache-Control':'no-store'}});
    const msg=error?.message||'';
    // Only fixed diagnostic categories may reach the storefront.
    if(/business name|public name/i.test(msg))return problem('NOMBRE');
@@ -58,9 +58,10 @@ export async function onRequestPost({request,env}){
    if(/api version/i.test(msg))return problem('VERSION');
    return problem('STRIPE-'+(/^[a-z_]{1,48}$/.test(error?.code||'')?error.code:'CONFIG'));
  }
- if(!res.ok)return fail(res.status===403?424:res.status===401?401:502);
+ if(!res.ok)return fail(res.status===403?424:res.status===401?401:503);
  const {url,livemode}=await res.json().catch(()=>({}));
- if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
+ if(!livemode)return fail(409);
+ if(!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
  return Response.json({url},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(520)}
 }
