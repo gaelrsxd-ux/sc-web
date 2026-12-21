@@ -14,10 +14,11 @@ export async function onRequestPost({request,env}){
  const [name,price,max]=products[data.producto],n=data.cantidad;
  if(!Number.isInteger(n)||n<1||n>max||data.precio!==price)return fail(400);
  const raw=env.RMZ_STRIPE_SECRET?.trim();
- const key=raw?.replace(/[\u200B-\u200F\u2060\uFEFF]/g,'').replace(/^RMZ_STRIPE_SECRET\s*=\s*/,'').replace(/^Bearer\s+/i,'').replace(/^["“'‘]|["”'’]$/g,'').trim();
+ const cleaned=raw?.replace(/[\u200B-\u200F\u2060\uFEFF]/g,'').replace(/^RMZ_STRIPE_SECRET\s*=\s*/,'').replace(/^Bearer\s+/i,'').replace(/^["“'‘]|["”'’]$/g,'').trim();
  if(origin!=='https://sycsolutions.company')return fail(403);
- if(!key)return fail(503);
- if(!/^(rk|sk)_live_[a-zA-Z0-9]+$/.test(key))return fail(412);
+ if(!cleaned)return fail(503);
+ const key=cleaned.replace(/\s/g,'').replace(/^(rk|sk)_live_/i,p=>p.toLowerCase());
+ if(/[^\x21-\x7e]/.test(key))return fail(422);
  const back=origin+'/rmz-detailer/';
  const body=new URLSearchParams({
  mode:'payment',locale:'es','payment_method_types[0]':'card',
@@ -28,8 +29,8 @@ export async function onRequestPost({request,env}){
  'phone_number_collection[enabled]':'true',
  success_url:back+'?pago=retorno#tienda',cancel_url:back+'#tienda'
  });
- const res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:'Bearer '+key},body});
- if(!res.ok)return fail(res.status===403?424:res.status===401?502:502);
+ const res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+key},body});
+ if(!res.ok)return fail(res.status===403?424:res.status===401?401:res.status===400?400:502);
  const {url,livemode}=await res.json();
  if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
  return Response.json({url},{headers:{'Cache-Control':'no-store'}});
