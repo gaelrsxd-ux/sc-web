@@ -2,7 +2,7 @@ const products=[
  ['Guías de manguera para neumáticos (4 piezas)',389,8],
  ['Lámpara frontal LED',229,4],
  ['Cepillo largo para rines',169,10],
- ['Guante de microfibra para rines',179,10],
+ ['Cinta de microfibra para rines',179,10],
  ['Fundas desechables para volante (100 piezas)',299,3]
 ];
 export async function onRequestPost({request,env}){
