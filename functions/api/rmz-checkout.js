@@ -14,7 +14,9 @@ export async function onRequestPost({request,env}){
  const [name,price,max]=products[data.producto],n=data.cantidad;
  if(!Number.isInteger(n)||n<1||n>max||data.precio!==price)return fail(400);
  const key=env.RMZ_STRIPE_SECRET?.trim();
- if(origin!=='https://sycsolutions.company'||!/^rk_live_/.test(key||''))return fail(503);
+ if(origin!=='https://sycsolutions.company')return fail(403);
+ if(!key)return fail(503);
+ if(!/^(rk|sk)_live_/.test(key))return fail(412);
  const back=origin+'/rmz-detailer/';
  const body=new URLSearchParams({
  mode:'payment',locale:'es','payment_method_types[0]':'card',
@@ -26,7 +28,7 @@ export async function onRequestPost({request,env}){
  success_url:back+'?pago=retorno#tienda',cancel_url:back+'#tienda'
  });
  const res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:'Bearer '+key},body});
- if(!res.ok)return fail(res.status===403?424:res.status===401?503:502);
+ if(!res.ok)return fail(res.status===403?424:res.status===401?502:502);
  const {url,livemode}=await res.json();
  if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
  return Response.json({url},{headers:{'Cache-Control':'no-store'}});
