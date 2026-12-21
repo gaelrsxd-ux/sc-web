@@ -35,7 +35,7 @@ export async function onRequestPost({request,env}){
  if(/[^\x21-\x7e]/.test(key))return fail(422);
  const back=origin+'/rmz-detailer/';
  const body=new URLSearchParams({
- mode:'payment',locale:'es','payment_method_types[0]':'card',
+ mode:'payment',locale:'es',
  ...lines,
  'phone_number_collection[enabled]':'true',
  success_url:back+'?pago=retorno#tienda',cancel_url:back+'?pago=cancelado#tienda'
@@ -44,13 +44,14 @@ export async function onRequestPost({request,env}){
  try{res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+key,'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});}catch{return fail(504)}
  if(res.status===400){
    const {error}=await res.json().catch(()=>({}));
-   const problem=reason=>Response.json({error:'checkout_unavailable',reason},{status:({NOMBRE:409,ACTIVACION:412,PERMISOS:424,TARJETAS:406,MONEDA:415,URL:421,ARTICULOS:422,TELEFONO:428,VERSION:426})[reason]||422,headers:{'Cache-Control':'no-store'}});
+   const problem=reason=>Response.json({error:'checkout_unavailable',reason},{status:({NOMBRE:409,ACTIVACION:412,PERMISOS:424,METODOS:406,MONEDA:415,URL:421,ARTICULOS:422,TELEFONO:428,VERSION:426})[reason]||422,headers:{'Cache-Control':'no-store'}});
    const msg=error?.message||'';
    // Only fixed diagnostic categories may reach the storefront.
    if(/business name|public name/i.test(msg))return problem('NOMBRE');
    if(/activat|onboard|live charges|live payments|complete your|verification|cannot currently|accept payments/i.test(msg))return problem('ACTIVACION');
    if(/permission|access to|restricted key/i.test(msg))return problem('PERMISOS');
-   if(/payment.method|card payments|capabilit/i.test(msg))return problem('TARJETAS');
+   if(/no (valid |available |supported )*payment method/i.test(msg))return problem('SIN-METODOS');
+   if(/payment.method|card payments|capabilit/i.test(msg))return problem('METODOS');
    if(/currency/i.test(msg))return problem('MONEDA');
    if(/url/i.test(error?.param||''))return problem('URL');
    if(/line_items/.test(error?.param||''))return problem('ARTICULOS');
