@@ -1,0 +1,33 @@
+const products=[
+ ['Guías de manguera para neumáticos (4 piezas)',389,8],
+ ['Lámpara frontal LED',229,4],
+ ['Cepillo largo para rines',169,10],
+ ['Guante de microfibra para rines',179,10],
+ ['Fundas desechables para volante (100 piezas)',299,3]
+];
+export async function onRequestPost({request,env}){
+ const fail=status=>new Response(null,{status});
+ const origin=new URL(request.url).origin;
+ if(request.headers.get('origin')!==origin||request.headers.get('content-type')!=='application/json')return fail(403);
+ const data=await request.json().catch(()=>null);
+ if(!Number.isInteger(data?.producto)||!products[data.producto])return fail(400);
+ const [name,price,max]=products[data.producto],n=data.cantidad;
+ if(!Number.isInteger(n)||n<1||n>max||data.precio!==price)return fail(400);
+ const key=env.RMZ_STRIPE_SECRET?.trim();
+ if(origin!=='https://sycsolutions.company'||!/^rk_live_/.test(key||''))return fail(503);
+ const back=origin+'/rmz-detailer/';
+ const body=new URLSearchParams({
+ mode:'payment',locale:'es','payment_method_types[0]':'card',
+ 'line_items[0][price_data][currency]':'mxn',
+ 'line_items[0][price_data][product_data][name]':name,
+ 'line_items[0][price_data][unit_amount]':String(price*100),
+ 'line_items[0][quantity]':String(n),
+ 'phone_number_collection[enabled]':'true',
+ success_url:back+'?pago=retorno#tienda',cancel_url:back+'#tienda'
+ });
+ const res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:'Bearer '+key},body});
+ if(!res.ok)return fail(res.status===403?424:res.status===401?503:502);
+ const {url,livemode}=await res.json();
+ if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
+ return Response.json({url},{headers:{'Cache-Control':'no-store'}});
+}
