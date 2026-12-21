@@ -38,10 +38,10 @@ export async function onRequestPost({request,env}){
  mode:'payment',locale:'es','payment_method_types[0]':'card',
  ...lines,
  'phone_number_collection[enabled]':'true',
- success_url:back+'?pago=retorno#tienda',cancel_url:back+'#tienda'
+ success_url:back+'?pago=retorno#tienda',cancel_url:back+'?pago=cancelado#tienda'
  });
  let res;
- try{res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+key,'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});}catch{return fail(504)}
+ try{res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+key,'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});}catch{return fail(504)}
  if(!res.ok)return fail(res.status===403?424:res.status===401?401:res.status===400?400:502);
  const {url,livemode}=await res.json().catch(()=>({}));
  if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
