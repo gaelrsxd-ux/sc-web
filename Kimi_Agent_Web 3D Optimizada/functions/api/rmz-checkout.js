@@ -1,4 +1,3 @@
-// Cloudflare Pages Function. Solo pruebas hasta contar con control de inventario y confirmación de pagos.
 const products=[
  ['Guías de manguera para neumáticos (4 piezas)',389,8],
  ['Lámpara frontal LED',229,4],
@@ -14,7 +13,8 @@ export async function onRequestPost({request,env}){
  if(!Number.isInteger(data?.producto)||!products[data.producto])return fail(400);
  const [name,price,max]=products[data.producto],n=data.cantidad;
  if(!Number.isInteger(n)||n<1||n>max||data.precio!==price)return fail(400);
- if(!env.RMZ_STRIPE_SECRET?.startsWith('sk_test_'))return fail(503);
+ const key=env.RMZ_STRIPE_SECRET?.trim();
+ if(origin!=='https://sycsolutions.company'||!/^rk_live_/.test(key||''))return fail(503);
  const back=origin+'/rmz-detailer/';
  const body=new URLSearchParams({
  mode:'payment',locale:'es','payment_method_types[0]':'card',
@@ -23,10 +23,11 @@ export async function onRequestPost({request,env}){
  'line_items[0][price_data][unit_amount]':String(price*100),
  'line_items[0][quantity]':String(n),
  'phone_number_collection[enabled]':'true',
- success_url:back+'?pago=prueba#tienda',cancel_url:back+'#tienda'
+ success_url:back+'?pago=retorno#tienda',cancel_url:back+'#tienda'
  });
- const res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:'Bearer '+env.RMZ_STRIPE_SECRET},body});
- if(!res.ok)return fail(502);
- const {url}=await res.json();
+ const res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:'Bearer '+key},body});
+ if(!res.ok)return fail(res.status===403?424:res.status===401?503:502);
+ const {url,livemode}=await res.json();
+ if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
  return Response.json({url},{headers:{'Cache-Control':'no-store'}});
 }
