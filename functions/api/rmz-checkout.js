@@ -42,9 +42,26 @@ export async function onRequestPost({request,env}){
  });
  let res;
  try{res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+key,'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});}catch{return fail(504)}
- if(!res.ok)return fail(res.status===403?424:res.status===401?401:res.status===400?400:502);
+ if(res.status===400){
+   const {error}=await res.json().catch(()=>({}));
+   const problem=reason=>Response.json({error:'checkout_unavailable',reason},{status:502,headers:{'Cache-Control':'no-store'}});
+   const msg=error?.message||'';
+   // Only fixed diagnostic categories may reach the storefront.
+   if(/business name|public name/i.test(msg))return problem('NOMBRE');
+   if(/activat|onboard|live charges|live payments|complete your|verification|cannot currently|accept payments/i.test(msg))return problem('ACTIVACION');
+   if(/permission|access to|restricted key/i.test(msg))return problem('PERMISOS');
+   if(/payment.method|card payments|capabilit/i.test(msg))return problem('TARJETAS');
+   if(/currency/i.test(msg))return problem('MONEDA');
+   if(/url/i.test(error?.param||''))return problem('URL');
+   if(/line_items/.test(error?.param||''))return problem('ARTICULOS');
+   if(/phone/.test(error?.param||''))return problem('TELEFONO');
+   if(/api version/i.test(msg))return problem('VERSION');
+   return problem('STRIPE-'+(/^[a-z_]{1,48}$/.test(error?.code||'')?error.code:'CONFIG'));
+ }
+ if(!res.ok)return fail(res.status===403?424:res.status===401?401:502);
  const {url,livemode}=await res.json().catch(()=>({}));
  if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
  return Response.json({url},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(520)}
 }
+
