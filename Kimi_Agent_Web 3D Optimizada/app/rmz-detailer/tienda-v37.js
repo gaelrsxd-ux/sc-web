@@ -57,7 +57,7 @@ pagar.disabled=menos.disabled=mas.disabled=true;
 aviso.textContent='Preparando el pago…';
 try{
  const res=await fetch('/api/rmz-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({producto:i,cantidad:n,precio:p.precio}),signal:AbortSignal.timeout(12000)});
- if(!res.ok)throw Error();
+ if(!res.ok){aviso.textContent=`Pago no disponible (RMZ-${res.status}). Puedes cotizar por WhatsApp.`;return;}
  const url=new URL((await res.json()).url);
  if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error();
  if(d.open&&panel.isConnected)location.assign(url.href);
