@@ -13,10 +13,11 @@ export async function onRequestPost({request,env}){
  if(!Number.isInteger(data?.producto)||!products[data.producto])return fail(400);
  const [name,price,max]=products[data.producto],n=data.cantidad;
  if(!Number.isInteger(n)||n<1||n>max||data.precio!==price)return fail(400);
- const key=env.RMZ_STRIPE_SECRET?.trim();
+ const raw=env.RMZ_STRIPE_SECRET?.trim();
+ const key=raw?.replace(/[\u200B-\u200F\u2060\uFEFF]/g,'').replace(/^RMZ_STRIPE_SECRET\s*=\s*/,'').replace(/^Bearer\s+/i,'').replace(/^["“'‘]|["”'’]$/g,'').trim();
  if(origin!=='https://sycsolutions.company')return fail(403);
  if(!key)return fail(503);
- if(!/^(rk|sk)_live_/.test(key))return fail(412);
+ if(!/^(rk|sk)_live_[a-zA-Z0-9]+$/.test(key))return fail(412);
  const back=origin+'/rmz-detailer/';
  const body=new URLSearchParams({
  mode:'payment',locale:'es','payment_method_types[0]':'card',
