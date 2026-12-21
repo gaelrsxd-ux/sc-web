@@ -6,7 +6,8 @@ const products=[
  ['Fundas desechables para volante (100 piezas)',299,3]
 ];
 export async function onRequestPost({request,env}){
- const fail=status=>new Response(null,{status});
+ const fail=status=>Response.json({error:'checkout_unavailable'},{status,headers:{'Cache-Control':'no-store'}});
+ try{
  const origin=new URL(request.url).origin;
  if(request.headers.get('origin')!==origin||request.headers.get('content-type')!=='application/json')return fail(403);
  const data=await request.json().catch(()=>null);
@@ -39,9 +40,11 @@ export async function onRequestPost({request,env}){
  'phone_number_collection[enabled]':'true',
  success_url:back+'?pago=retorno#tienda',cancel_url:back+'#tienda'
  });
- const res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+key},body});
+ let res;
+ try{res=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+key,'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});}catch{return fail(504)}
  if(!res.ok)return fail(res.status===403?424:res.status===401?401:res.status===400?400:502);
- const {url,livemode}=await res.json();
+ const {url,livemode}=await res.json().catch(()=>({}));
  if(!livemode||!url?.startsWith('https://checkout.stripe.com/'))return fail(502);
  return Response.json({url},{headers:{'Cache-Control':'no-store'}});
+ }catch{return fail(520)}
 }
