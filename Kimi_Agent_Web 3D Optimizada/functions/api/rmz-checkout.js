@@ -15,21 +15,6 @@ export async function onRequestPost({request,env}){
  if(rawBody.length>6000)return fail(413);
  let data;
  try{data=JSON.parse(rawBody)}catch{return fail(400)}
- const a=data?.envio;
- const field=k=>typeof a?.[k]==='string'?a[k].trim():'';
- const phone=field('telefono').replace(/[\s().-]/g,'').replace(/^\+52/,'');
- const sn=a?.sinNumero===true;
- if(['nombre','calle','colonia','ciudad','estado'].some(k=>!/\p{L}/u.test(field(k))||field(k).length>90)||
-    !/^\d{10}$/.test(phone)||!/^\d{5}$/.test(field('cp'))||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field('correo'))||field('correo').length>200||
-    (sn?field('exterior')!=='':!/[0-9\p{L}]/u.test(field('exterior')))||
-    field('exterior').length>20||field('interior').length>20||
-    Object.values(a).some(v=>typeof v==='string'&&/[\x00-\x1f\x7f]/.test(v)))return fail(400);
- const address={
-   line1:field('calle')+' '+(sn?'S/N':field('exterior')),
-   line2:field('colonia')+(field('interior')?' · Int. '+field('interior'):''),
-   city:field('ciudad'),state:field('estado'),postal_code:field('cp'),country:'MX'
- };
  const items=data?.items===undefined?[data]:data.items;
  if(!Array.isArray(items)||!items.length||items.length>6)return fail(400);
  const counts=products.map(()=>0), lines={}, seen=new Set();
@@ -55,11 +40,10 @@ export async function onRequestPost({request,env}){
  const body=new URLSearchParams({
  mode:'payment',locale:'es',
  ...lines,
- customer_email:field('correo'),
- 'payment_intent_data[shipping][name]':field('nombre'),
- 'payment_intent_data[shipping][phone]':'+52'+phone,
+ 'shipping_address_collection[allowed_countries][0]':'MX',
+ 'phone_number_collection[enabled]':'true',
+ 'custom_text[shipping_address][message]':'Incluye el número exterior en la calle. Si no existe, escribe S/N. El interior es opcional.',
  'payment_intent_data[description]':items.map(({cantidad,producto,color})=>cantidad+' × '+products[producto][0]+(color?' · '+color:'')).join(', '),
- ...Object.fromEntries(Object.entries(address).map(([k,v])=>['payment_intent_data[shipping][address]['+k+']',v])),
  success_url:back+'?pago=retorno#tienda',cancel_url:back+'?pago=cancelado#tienda'
  });
  let res;
