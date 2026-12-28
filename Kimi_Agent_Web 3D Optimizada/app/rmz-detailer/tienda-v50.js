@@ -55,7 +55,7 @@ function counter(k,inCart){
  return '<div class="rmCantidad"><b>'+(rows[k].color||'Cantidad')+'</b><button data-step="-1" data-key="'+k+'" aria-label="Restar '+label(k)+'">−</button><output id="qty'+k+'"></output><button data-step="1" data-key="'+k+'" aria-label="Sumar '+label(k)+'">+</button></div>';
 }
 function actions(inCart){
- return '<p class="rmTotal" aria-live="polite"></p>'+'<div class="acciones"><button id="rmPay">'+'Continuar al pago'+'</button><a id="rmQuote" target="_blank" rel="noopener">Cotizar por WhatsApp</a></div><p class="rmAviso" role="status"></p>';
+ return '<p class="rmTotal" aria-live="polite"></p>'+'<div class="acciones"><button id="rmPay">'+'Pagar ahora'+'</button><a id="rmQuote" target="_blank" rel="noopener">Cotizar por WhatsApp</a></div><p class="rmAviso" role="status"></p>';
 }
 function wire(q,inCart){
  const pay=$('#rmPay'),wa=$('#rmQuote'),notice=d.querySelector('.rmAviso');
@@ -87,89 +87,22 @@ function wire(q,inCart){
   if(inCart&&!cart[k])openCart();else refresh();
   notify(k,step);
  });
- pay.onclick=()=>checkout(q,inCart?openCart:()=>list.children[rows[selected()[0]].producto].click());
+ pay.onclick=async()=>{
+  const items=selected().map(k=>({...rows[k],cantidad:q[k]}));
+  if(!items.length)return;
+  pay.disabled=true;
+  const original=pay.textContent;
+  pay.textContent='Abriendo pago seguro…';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+   const res=await fetch('/api/rmz-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items}),signal:controller.signal});
+   const result=await res.json();
+   if(!res.ok||!result.url?.startsWith('https://checkout.stripe.com/'))throw Error('checkout_unavailable');
+   location.assign(result.url);
+  }catch{notice.textContent='No se pudo abrir el pago. Inténtalo de nuevo.'}
+  finally{clearTimeout(timeout);pay.textContent=original;pay.disabled=false}
+ };
  refresh();
-}
-function checkout(q,back){
- const items=keys.filter(k=>q[k]).map(k=>({...rows[k],cantidad:q[k]}));
- if(!items.length)return;
- const input=(name,title,ac,extra='',max=90)=>`<label>${title}<input name="${name}" autocomplete="${ac}" maxlength="${max}" ${extra}></label>`;
- show(`<form id="rmShipping">
- <small>RMZ DETAILER &nbsp; / &nbsp; MÉXICO</small>
- <h3 id="nombreRM">Datos de envío</h3>
- <p>Revisa dónde quieres recibir tu pedido.</p>
- <fieldset><legend>Contacto</legend>
- ${input('nombre','Nombre completo','name','required')}
- ${input('correo','Correo electrónico','email','type="email" required',200)}
- ${input('telefono','Teléfono','tel','required type="tel" placeholder="10 dígitos"',22)}
- </fieldset>
- <fieldset><legend>Dirección de entrega</legend>
- ${input('cp','Código postal','shipping postal-code','required inputmode="numeric" pattern="[0-9]{5}"',5)}
- <p id="rmLookup" role="status">Escribe tu código postal para ver las colonias.</p>
- ${input('colonia','Colonia','shipping address-level3','required list="rmColonias"')}
- <datalist id="rmColonias"></datalist>
- ${input('calle','Calle','shipping address-line1','required')}
- <div class="rmPair">${input('exterior','Núm. exterior','off','required',20)}${input('interior','Interior (opcional)','shipping address-line2','',20)}</div>
- <label class="rmCheck"><input type="checkbox" name="sinNumero">Sin número exterior</label>
- ${input('ciudad','Ciudad o municipio','shipping address-level2','required')}
- ${input('estado','Estado','shipping address-level1','required')}
- </fieldset>
- <section><h4>Resumen del pedido</h4>
- ${keys.filter(k=>q[k]).map(k=>'<div><span>'+q[k]+' × '+label(k)+'</span><b>'+money(q[k]*rows[k].precio)+'</b></div>').join('')}
- <div><strong>Total</strong><strong>${money(total(q))}</strong></div></section>
- <p role="alert" id="rmError"></p>
- <button type="submit">Continuar a Stripe</button>
- <p>El pago se completa en Stripe. Podrás revisar el total antes de pagar.</p></form>`);
- const form=$('#rmShipping'), f=form.elements, msg=$('#rmError'), info=$('#rmLookup'), options=$('#rmColonias');
- const submit=form.querySelector('button');
- $('#rmBack').textContent='← Volver al pedido';
- $('#rmBack').onclick=back;
- f.sinNumero.onchange=()=>{
-   f.exterior.disabled=f.sinNumero.checked;
-   f.exterior.required=!f.sinNumero.checked;
-   f.exterior.setCustomValidity('');
- };
- let version=0,filled={};
- f.cp.oninput=async()=>{
-   const cp=f.cp.value, current=++version;
-   options.replaceChildren();
-   for(const k of ['ciudad','estado','colonia'])if(filled[k]===f[k].value)f[k].value='';
-   filled={};
-   info.textContent='Escribe los 5 dígitos del código postal.';
-   if(!/^\d{5}$/.test(cp))return;
-   info.textContent='Buscando colonias…';
-   try{
-     const data=await (await fetch('/assets/mx/'+cp.slice(0,2)+'.json')).json();
-     if(current!==version)return;
-     const [e,c,colonias]=data.z[cp];
-     for(const s of colonias)options.append(new Option(s,s));
-     const values={estado:data.e[e],ciudad:data.c[c],colonia:colonias.length===1?colonias[0]:''};
-     for(const k of Object.keys(values))if(!f[k].value&&values[k])filled[k]=f[k].value=values[k];
-     info.textContent=[values.ciudad,values.estado].filter(Boolean).join(', ')+' · Elige o escribe tu colonia.';
-   }catch{if(current===version)info.textContent='Completa la dirección manualmente.'}
- };
- form.oninput=e=>{e.target.setCustomValidity('');msg.textContent=''};
- let busy=false;
- form.onsubmit=async e=>{
-   e.preventDefault();
-   if(busy)return;
-   const envio=Object.fromEntries(new FormData(form));
-   envio.sinNumero=f.sinNumero.checked;
-   for(const k of ['nombre','calle','colonia','ciudad','estado'])if(!/\p{L}/u.test(envio[k]))f[k].setCustomValidity('Completa este dato.');
-   if(!envio.sinNumero&&!/[0-9\p{L}]/u.test(envio.exterior))f.exterior.setCustomValidity('Escribe el número o marca la casilla.');
-   if(!/^\d{10}$/.test(envio.telefono.replace(/[\s().-]/g,'').replace(/^\+52/,'')))f.telefono.setCustomValidity('Ingresa los 10 dígitos de tu teléfono.');
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(envio.correo))f.correo.setCustomValidity('Revisa el correo.');
-   if(!form.reportValidity())return;
-   busy=true;submit.disabled=true;submit.textContent='Preparando el pago…';
-   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
-   try{
-     const res=await fetch('/api/rmz-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items,envio}),signal:controller.signal});
-     const result=await res.json();
-     if(!res.ok||!result.url?.startsWith('https://checkout.stripe.com/'))throw Error();
-     if(d.open&&form.isConnected)location.assign(result.url);
-   }catch{msg.textContent='No se pudo abrir Stripe. Revisa tus datos e intenta de nuevo.'}
-   finally{clearTimeout(timeout);busy=false;submit.disabled=false;submit.textContent='Continuar a Stripe'}
- };
 }
 function cartItem(k){
  const p=product(k);
