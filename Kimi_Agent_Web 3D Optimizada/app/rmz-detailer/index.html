@@ -385,23 +385,59 @@ body:has(#pedido[open]){overflow:hidden}
 #pedido #rmClose{font-size:22px;padding:6px}
 #pedido #rmQuote[hidden]{display:none}
 #pedido .rmRow{display:flex;align-items:center;justify-content:space-between}
-#pedido .rmLine{border-bottom:1px solid #354458;padding:8px 0 15px;display:grid;gap:9px}\n#pedido a.rmCartProduct{display:flex;align-items:center;gap:14px;min-width:0;padding:12px;background:#fff;color:#151b24;text-align:left;text-decoration:none;border:1px solid #e3e7ec;border-radius:14px}
-#pedido a.rmCartProduct:hover{background:#f5f7fa}
-#pedido a.rmCartProduct:focus-visible{outline:3px solid #5398ec;outline-offset:2px}
-#pedido a.rmCartProduct img{display:block;width:72px;height:72px;min-width:72px;max-width:72px;max-height:72px;object-fit:contain;object-position:center;border-radius:9px;background:#f2f4f7;flex:0 0 72px}
-#pedido a.rmCartProduct span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;margin:0;color:#151b24;text-align:left}
-#pedido a.rmCartProduct b{font-size:15px;line-height:1.3;color:#151b24}
-#pedido a.rmCartProduct small{color:#315f99;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
-#pedido .rmLine [data-remove]{background:transparent;color:#ffa7a7}
-#pedido .rmCantidad{gap:6px}
-#pedido .rmCantidad b{font-size:16px}
+#pedido:has(#rmMore){
+ color-scheme:light;background:#fff;color:#111;border:0;width:min(95vw,510px);
+ max-width:95vw;max-height:92dvh;box-shadow:0 16px 60px #0004;
+ font:15px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+#pedido:has(#rmMore) nav{background:#fff;border-bottom:1px solid #e7e7e7;padding:4px 10px}
+#pedido:has(#rmMore) button{background:transparent;color:#111;padding:0;font-weight:600}
+#pedido:has(#rmMore) #rmBack{padding:0 6px;font-size:14px}
+#pedido:has(#rmMore) #rmToast{background:#161616;color:white}
+#pedido .rmBasket{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+#pedido .rmBasket h3{font-size:26px;margin:0 0 3px}
+#pedido .rmBasket p{color:#444}
+#pedido .rmLine{border:1px solid #111;border-radius:14px;padding:14px;min-width:0;display:block;background:white;color:#111}
+#pedido button.rmCartProduct{
+ display:grid;grid-template-columns:34% minmax(0,1fr);gap:12px;align-items:start;
+ width:100%;text-align:left;border-radius:6px
+}
+#pedido .rmCartProduct img{
+ display:block;width:100%;min-width:0;max-width:100%;height:auto;margin:0;
+ aspect-ratio:1.55;object-fit:cover;object-position:center;border-radius:8px
+}
+#pedido [data-cart-product="2"] img,#pedido [data-cart-product="3"] img{aspect-ratio:2}
+#pedido [data-cart-product="4"] img{aspect-ratio:1.25}
+#pedido .rmCartProduct span{display:grid;gap:5px;overflow-wrap:anywhere}
+#pedido .rmCartProduct b{font-size:16px;line-height:1.2;letter-spacing:-.025em}
+#pedido .rmCartProduct small{color:#555;font:400 13px/1.35 system-ui,sans-serif;letter-spacing:0}
+#pedido .rmCartProduct em{font:600 13px/1.4 system-ui,sans-serif}
+#pedido .rmCartProduct:hover b{text-decoration:underline}
+#pedido .rmRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #dedede}
+#pedido .rmRow .rmCantidad{gap:0;border:1px solid #ccc;border-radius:10px}
+#pedido .rmRow .rmCantidad b{display:none}
+#pedido .rmRow button{font-size:19px}
+#pedido .rmRow [data-remove]{display:grid;place-items:center;color:#555}
+#pedido .rmRow strong{margin-left:auto;color:#111;font-size:16px;letter-spacing:-.025em}
+#pedido .rmBasket .rmTotal{font-weight:750;font-size:21px;text-align:right;color:#111;margin-top:4px}
+#pedido .rmBasket .acciones{grid-template-columns:1fr}
+#pedido .rmBasket #rmPay{color:#fff;background:#111;border:0;min-height:50px}
+#pedido .rmBasket #rmQuote{background:white;color:#111;border:1px solid #bbb}
+#pedido .rmBasket #rmMore{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:380px){
+ #pedido .rmBasket{padding:10px}
+ #pedido .rmLine{padding:10px}
+ #pedido .rmRow{gap:2px}
+ #pedido .rmRow strong{font-size:14px}
+ #pedido .rmCartProduct b{font-size:15px}
+}
 #pedido .rmFotos img{min-width:100%;max-width:100%;margin:0;aspect-ratio:auto}
 #pedido{overscroll-behavior:contain}
 html:has(#pedido[open]){overflow:hidden}
 </style>
 <button id="rmCart">Ver carrito</button><div id="productos"></div><noscript>Activa JavaScript para ver el catálogo y las fotos.</noscript></div></section>
 <dialog id="pedido" aria-labelledby="nombreRM"></dialog>
-<script src="/rmz-detailer/tienda-v50.js?v=cart-preview-1" defer></script>
+<script src="/rmz-detailer/tienda-v50.js?v=cart-white-2" defer></script>
 </main><section id="maintenance" aria-labelledby="maintenance-title">
  <div class="maintenance-nav"><div class="maintenance-nav-inner"><a href="#servicios" id="close-maintenance" class="maintenance-back"><span aria-hidden="true">←</span> Todos los servicios</a></div></div>
  <div class="maintenance-main">
