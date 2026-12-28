@@ -200,6 +200,14 @@ function openCart(){
  d.scrollTop=top;
 }
 cartButton.onclick=()=>openCart();
+const outcome=new URLSearchParams(location.search).get('pago');
+if(['retorno','cancelado'].includes(outcome)){
+ const note=document.createElement('p');
+ note.setAttribute('role','status');
+ note.textContent=outcome==='cancelado'?'Pago cancelado. Tu carrito sigue disponible.':'Antes de volver a pagar, revisa la confirmación de Stripe en tu correo.';
+ cartButton.before(note);
+ note.scrollIntoView({block:'center'});
+}
 catalogo.forEach((p,i)=>{
  const images=photo(p,i),b=document.createElement('button');
  b.innerHTML=images[0]+'<div class="rmInfo"><b>'+p.nombre+'</b><strong>'+money(p.precio)+(i===2?' / pieza':'')+'</strong><span>'+p.contenido+' · '+p.stock+' disponibles</span><em>Ver producto　→</em></div>';
@@ -233,7 +241,7 @@ rmPayStyle.textContent+=`
 #servicios .service-card:before,#servicios .service-card:after{display:none}
 #servicios .service-card :is(h3,p,small){color:#141414;background:none;-webkit-text-fill-color:currentColor;text-shadow:none}
 #servicios .service-card .service-open>span{background:#121212;color:white;border:none;box-shadow:none;border-radius:8px}
-#tienda{border-top:1px solid #ddd}
+main #tienda{background:#fff;color:#111;border-top:1px solid #ddd}
 #tienda #rmCart{display:flex;align-items:center;justify-content:center;gap:10px;background:#a20f21;color:white;border:0;border-radius:10px;font:650 15px/1.3 system-ui;box-shadow:0 5px 14px #58020d22;min-height:52px;padding:12px 18px;max-width:100%}
 #tienda #rmCart:before{content:"";width:19px;height:21px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='1.7' fill='none'%3E%3Cpath d='M4 7h16l1 15H3zM8 10V6a4 4 0 018 0v4'/%3E%3C/svg%3E")}
 #tienda #rmCart:hover{background:#800d19}
@@ -248,6 +256,7 @@ dialog#pedido{font:15px/1.45 system-ui,sans-serif;border:0;box-shadow:0 18px 66p
 #pedido button,#pedido #rmSee,#pedido #rmQuote{background:#f4f4f4;color:#111;font-weight:600}
 #pedido #rmToast{background:#111;color:white}
 #pedido .acciones{grid-template-columns:1fr}
+#pedido .acciones #rmPay{border:0}
 #pedido .rmTotal{font-size:20px;color:#111}
 #pedido #rmShipping{padding:20px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 #rmShipping fieldset,#rmShipping section{display:grid;gap:13px;border:1px solid #ccc;padding:16px;border-radius:12px;margin:6px 0;min-width:0}
@@ -257,15 +266,15 @@ dialog#pedido{font:15px/1.45 system-ui,sans-serif;border:0;box-shadow:0 18px 66p
 #rmShipping input:focus{outline:2px solid #111;outline-offset:1px}
 #rmShipping input:disabled{background:#eee}
 #rmShipping .rmPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#pedido #rmShipping .rmCheck{display:flex;gap:9px;min-height:34px}
+#pedido #rmShipping .rmCheck{justify-content:flex-start;display:flex;gap:9px;min-height:34px}
 #rmShipping input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#111}
 #rmShipping section div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
 #rmShipping section div:last-child{border-top:1px solid #ddd;padding-top:12px}
 #rmShipping section strong{font-size:18px}
-#pedido #rmShipping p{font-size:13px}
+#pedido #rmShipping p{color:#414141;font-size:13px}
 #pedido #rmError{color:#9f1325}
 #rmError:empty{display:none}
-#pedido #rmShipping button{background:#111;color:white;min-height:54px;font-size:16px}
+#pedido #rmShipping button[type=submit]{background:#111;color:white;min-height:54px;font-size:16px}
 @media(max-width:640px){#tienda #rmCart{width:100%}#pedido #rmShipping{padding:14px}#rmShipping fieldset{padding:12px}}
 `;
-document.head.append(rmPayStyle);
+document.body.append(rmPayStyle);
