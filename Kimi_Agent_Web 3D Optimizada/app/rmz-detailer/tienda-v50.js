@@ -107,10 +107,28 @@ function wire(q,inCart){
  };
  refresh();
 }
+function cartItem(k){
+ const p=product(k);
+ const unit=[0,4].includes(rows[k].producto)?'paquete':'pieza';
+ return `<article class="rmLine">
+  <button type="button" class="rmCartProduct" data-cart-product="${rows[k].producto}" title="Ver producto">
+   <img width="108" src="${p.fotos[0]}" alt="">
+   <span><b>${label(k)}</b><small>${p.contenido}</small><em>${money(rows[k].precio)} por ${unit}</em></span>
+  </button>
+  <div class="rmRow">
+   ${counter(k,true)}
+   <button type="button" data-remove="${k}" aria-label="Eliminar ${label(k)}" title="Eliminar">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+   </button>
+   <strong id="sub${k}"></strong>
+  </div>
+ </article>`;
+}
 function openCart(){
  const top=d.open&&$('#rmMore')?d.scrollTop:0;
  const active=keys.filter(k=>cart[k]);
- show('<div class="rmInfo"><h3 id="nombreRM">Tu carrito</h3>'+(active.length?active.map(k=>{const p=product(k);return '<div class="rmLine"><a class="rmCartProduct" href="#producto-'+rows[k].producto+'" data-cart-product="'+rows[k].producto+'" aria-label="Ver '+label(k)+'"><img src="'+p.fotos[0]+'" alt="'+label(k)+'"><span><b>'+label(k)+'</b><small>Ver producto →</small></span></a><p>'+money(rows[k].precio)+' por '+([0,4].includes(rows[k].producto)?'paquete':'pieza')+'</p>'+counter(k,true)+'<div class="rmRow"><strong id="sub'+k+'"></strong><button data-remove="'+k+'">Eliminar</button></div></div>'}).join('')+actions(true):'<p>Tu carrito está vacío.</p>')+'<button id="rmMore">Seguir comprando</button></div>');
+ const items=active.length?active.map(cartItem).join('')+actions(true):'<p>Tu carrito está vacío.</p>';
+ show('<div class="rmBasket"><h3 id="nombreRM">Tu carrito</h3>'+items+'<button id="rmMore">Seguir comprando</button></div>');
  $('#rmMore').onclick=()=>d.close();
  d.querySelectorAll('[data-cart-product]').forEach(a=>a.onclick=e=>{e.preventDefault();d.close();list.children[+a.dataset.cartProduct]?.click()});
  d.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart[+b.dataset.remove]=0;save();openCart()});
