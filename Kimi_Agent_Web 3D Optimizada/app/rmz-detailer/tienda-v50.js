@@ -110,8 +110,9 @@ function wire(q,inCart){
 function openCart(){
  const top=d.open&&$('#rmMore')?d.scrollTop:0;
  const active=keys.filter(k=>cart[k]);
- show('<div class="rmInfo"><h3 id="nombreRM">Tu carrito</h3>'+(active.length?active.map(k=>'<div class="rmLine"><b>'+label(k)+'</b><p>'+money(rows[k].precio)+' por '+([0,4].includes(rows[k].producto)?'paquete':'pieza')+'</p>'+counter(k,true)+'<div class="rmRow"><strong id="sub'+k+'"></strong><button data-remove="'+k+'">Eliminar</button></div></div>').join('')+actions(true):'<p>Tu carrito está vacío.</p>')+'<button id="rmMore">Seguir comprando</button></div>');
+ show('<div class="rmInfo"><h3 id="nombreRM">Tu carrito</h3>'+(active.length?active.map(k=>{const p=product(k);return '<div class="rmLine"><a class="rmCartProduct" href="#producto-'+rows[k].producto+'" data-cart-product="'+rows[k].producto+'" aria-label="Ver '+label(k)+'"><img src="'+p.fotos[0]+'" alt="'+label(k)+'"><span><b>'+label(k)+'</b><small>Ver producto →</small></span></a><p>'+money(rows[k].precio)+' por '+([0,4].includes(rows[k].producto)?'paquete':'pieza')+'</p>'+counter(k,true)+'<div class="rmRow"><strong id="sub'+k+'"></strong><button data-remove="'+k+'">Eliminar</button></div></div>'}).join('')+actions(true):'<p>Tu carrito está vacío.</p>')+'<button id="rmMore">Seguir comprando</button></div>');
  $('#rmMore').onclick=()=>d.close();
+ d.querySelectorAll('[data-cart-product]').forEach(a=>a.onclick=e=>{e.preventDefault();d.close();list.children[+a.dataset.cartProduct]?.click()});
  d.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart[+b.dataset.remove]=0;save();openCart()});
  if(active.length)wire(cart,true);
  d.scrollTop=top;
