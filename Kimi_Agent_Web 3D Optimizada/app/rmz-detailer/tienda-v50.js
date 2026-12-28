@@ -103,7 +103,7 @@ function wire(q,inCart){
    notice.textContent='Este producto todavía no está conectado a Shopify.';
    return;
   }
-  location.assign('https://mupbaq-qz.myshopify.com/cart/'+lines.join(',')+'?checkout');
+  location.assign('https://mupbaq-qz.myshopify.com/cart/'+lines.join(','));
  };
  refresh();
 }
