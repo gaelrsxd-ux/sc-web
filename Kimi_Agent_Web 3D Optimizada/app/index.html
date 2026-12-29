@@ -13,18 +13,22 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0b0e;color:#f4f1ea;font:400 16px Inter,Arial,sans-serif}
-body{isolation:isolate;min-height:100vh;min-height:100dvh}
+html,body{height:100%;overflow:hidden}
+body{isolation:isolate}
+.page{position:fixed;inset:0;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 body::before{content:"";position:fixed;inset:0;min-height:100lvh;z-index:-1;pointer-events:none;
   background:linear-gradient(100deg,#08090ca8,#08090c38),url(assets/bg-servicios.webp) center/cover no-repeat}
 main{width:min(90%,1140px);margin:auto}
 nav,.controls,a,button{display:flex;align-items:center;gap:12px}
-nav{position:fixed;z-index:10;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;z-index:10;transform:translateZ(0);right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 nav a:first-child{background:#096b46;color:white;border-color:#ffffff88}
 nav a:last-child{background:linear-gradient(35deg,#bf4916,#b51c65,#673da7);color:white;border-color:#ffffff88}
 a,button{color:inherit;text-decoration:none;justify-content:center}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 nav a,button{width:44px;height:44px;border:1px solid #e4cd9a88;border-radius:50%;background:#090b0e66}
-main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;min-height:100svh;padding:5vh 0 calc(88px + env(safe-area-inset-bottom,0px))}
+nav a{width:88px;height:88px;box-shadow:0 4px 16px #0006}
+nav svg{width:44px;height:44px}
+main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;min-height:100svh;padding:5vh 0 calc(124px + env(safe-area-inset-bottom,0px))}
 section{min-width:0;grid-column:2;grid-row:1}
 small,figcaption,output{font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:500}
 small,output,em{color:#e4cd9a}
@@ -45,7 +49,7 @@ a:hover,button:enabled:hover{background:#c8a96a;color:#090b0e}
 @media(prefers-reduced-motion:no-preference){.gallery{scroll-behavior:smooth}}
 @media(max-width:760px){
 body::before{background-image:linear-gradient(#06070933,#06070988 62%,#06070966),url(assets/bg-servicios.webp)}
-main{display:flex;flex-direction:column;min-height:auto;padding:28px 0 calc(90px + env(safe-area-inset-bottom,0px));gap:16px;text-align:center}
+main{display:flex;flex-direction:column;min-height:auto;padding:28px 0 calc(124px + env(safe-area-inset-bottom,0px));gap:16px;text-align:center}
 section{width:100%}
 figure{flex-basis:81%;height:clamp(185px,29svh,305px)}
 .gallery:after{content:"";flex:none;width:calc(19% - 12px)}
@@ -70,6 +74,7 @@ p{font-size:14px;margin:12px auto}
     </svg></a>
 </nav>
 
+<div class="page">
 <main>
 <section aria-label="Trabajos de S&amp;C">
 <div class="gallery" tabindex="0" role="group" aria-label="Fotos de proyectos">
@@ -91,5 +96,6 @@ p{font-size:14px;margin:12px auto}
     </svg> Cotizar por WhatsApp</a>
 </div>
 </main>
+</div>
 </body>
 </html>
