@@ -54,8 +54,23 @@ function show(html){
 function counter(k,inCart){
  return '<div class="rmCantidad"><b>'+(rows[k].color||'Cantidad')+'</b><button data-step="-1" data-key="'+k+'" aria-label="Restar '+label(k)+'">−</button><output id="qty'+k+'"></output><button data-step="1" data-key="'+k+'" aria-label="Sumar '+label(k)+'">+</button></div>';
 }
+function deliveryDates(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now);
+ const {year,month,day}=Object.fromEntries(parts.map(p=>[p.type,Number(p.value)]));
+ const fmt=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',timeZone:'UTC'});
+ const date=n=>fmt.format(Date.UTC(year,month-1,day+n));
+ return 'Del '+date(3)+' al '+date(14);
+}
+function updateDelivery(){
+ const label=d.querySelector('.rmDelivery .rmDates');
+ if(label)label.textContent=deliveryDates();
+}
+let deliveryTimer;
+d.addEventListener('close',()=>clearInterval(deliveryTimer));
+document.addEventListener('visibilitychange',()=>{if(d.open&&!document.hidden)updateDelivery()});
 function actions(inCart){
- return '<p class="rmTotal" aria-live="polite"></p>'+'<div class="acciones"><button id="rmPay">'+'Pagar ahora'+'</button><a id="rmQuote" target="_blank" rel="noopener">Cotizar por WhatsApp</a></div><p class="rmAviso" role="status"></p>';
+ const delivery=inCart?'<div class="rmDelivery"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17H2V5h13v12H8m7-9h4l3 4v5h-1m-6 0h1M15 12h7"/><circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/></svg><div>Entrega estimada en 3 a 14 días<span class="rmDates">'+deliveryDates()+'</span></div></div>':'';
+ return '<p class="rmTotal" aria-live="polite"></p>'+delivery+'<div class="acciones"><button id="rmPay">'+'Pagar ahora'+'</button><a id="rmQuote" target="_blank" rel="noopener">Cotizar por WhatsApp</a></div><p class="rmAviso" role="status"></p>';
 }
 function wire(q,inCart){
  const pay=$('#rmPay'),wa=$('#rmQuote'),notice=d.querySelector('.rmAviso');
@@ -122,6 +137,8 @@ function cartItem(k){
  </article>`;
 }
 function openCart(){
+ clearInterval(deliveryTimer);
+ deliveryTimer=setInterval(updateDelivery,60000);
  const top=d.open&&$('#rmMore')?d.scrollTop:0;
  const active=keys.filter(k=>cart[k]);
  const items=active.length?active.map(cartItem).join('')+actions(true):'<p>Tu carrito está vacío.</p>';
@@ -191,6 +208,9 @@ dialog#pedido{font:15px/1.45 system-ui,sans-serif;border:0;box-shadow:0 18px 66p
 #pedido .acciones{grid-template-columns:1fr}
 #pedido .acciones #rmPay{border:0}
 #pedido .rmTotal{font-size:20px;color:#111}
+#pedido .rmBasket .rmTotal{margin-bottom:0}
+#pedido .rmBasket .rmDelivery{display:flex;align-items:center;justify-content:flex-end;gap:9px;text-align:right;font-size:13px;font-weight:500;line-height:1.45;color:#39434e;margin:6px 0 14px}
+#pedido .rmDelivery .rmDates{display:block;font-size:12px;color:#58616b}
 #pedido #rmShipping{padding:20px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 #rmShipping fieldset,#rmShipping section{display:grid;gap:13px;border:1px solid #ccc;padding:16px;border-radius:12px;margin:6px 0;min-width:0}
 #rmShipping legend,#rmShipping h4{font-size:17px;font-weight:700;letter-spacing:-.03em;margin:0}

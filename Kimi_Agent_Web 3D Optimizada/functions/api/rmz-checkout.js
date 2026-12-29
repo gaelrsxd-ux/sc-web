@@ -1,3 +1,10 @@
+function deliveryDates(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now);
+ const {year,month,day}=Object.fromEntries(parts.map(p=>[p.type,Number(p.value)]));
+ const fmt=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',timeZone:'UTC'});
+ const date=n=>fmt.format(Date.UTC(year,month-1,day+n));
+ return 'Del '+date(3)+' al '+date(14);
+}
 const products=[
  ['Guías de manguera para neumáticos (4 piezas)',389,8],
  ['Lámpara frontal LED',249,4],
@@ -40,6 +47,7 @@ export async function onRequestPost({request,env}){
  const body=new URLSearchParams({
  mode:'payment',locale:'es',
  ...lines,
+ 'custom_text[submit][message]':'Entrega estimada en 3 a 14 días. '+deliveryDates()+'.',
  'shipping_address_collection[allowed_countries][0]':'MX',
  'phone_number_collection[enabled]':'true',
  'custom_text[shipping_address][message]':'Incluye el número exterior en la calle. Si no existe, escribe S/N. El interior es opcional.',
