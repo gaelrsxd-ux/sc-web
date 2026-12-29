@@ -15,29 +15,46 @@
 *{box-sizing:border-box}
 body{margin:0;background:#0a0b0e;color:#f4f1ea;font:400 16px Inter,Arial,sans-serif}
 html,body{height:100%;overflow:hidden}
-body{isolation:isolate}
-.page{position:fixed;inset:0;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+body{
+  isolation:isolate;
+  --social:clamp(64px,22.5vw,88px);
+  --bottom:calc(clamp(34px,7svh,68px) + env(safe-area-inset-bottom,0px));
+  --clearance:calc(var(--bottom) + var(--social) + 14px);
+}
+.page{position:fixed;inset:0 0 var(--clearance);overflow-y:auto;overscroll-behavior-y:contain}
 body::before{content:"";position:fixed;inset:0;min-height:100lvh;z-index:-1;pointer-events:none;
   background:linear-gradient(100deg,#08090ca8,#08090c38),url(assets/bg-servicios.webp) center/cover no-repeat}
 main{width:min(90%,1140px);margin:auto}
 nav,.controls,a,button{display:flex;align-items:center;gap:12px}
-nav{position:fixed;z-index:10;transform:translateZ(0);right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-nav a:first-child{background:#096b46;color:white;border-color:#ffffff88}
-nav a:last-child{background:linear-gradient(35deg,#bf4916,#b51c65,#673da7);color:white;border-color:#ffffff88}
+nav{
+  position:fixed;z-index:10;transform:translateZ(0);
+  right:max(20px,env(safe-area-inset-right,0px));bottom:var(--bottom);
+  width:min(90%,398px);gap:clamp(8px,2.6vw,12px)
+}
+nav a{box-shadow:0 4px 16px #0006}
+nav a[aria-label]{width:var(--social);height:var(--social);flex:none;border:1px solid #ffffff88;border-radius:50%;color:white}
+nav a[aria-label="WhatsApp"]{background:#096b46}
+nav a[aria-label="Instagram"]{background:linear-gradient(35deg,#bf4916,#b51c65,#673da7)}
+nav a[aria-label] svg{width:60%;height:60%}
+nav a[aria-label="Instagram"] svg{width:64%;height:64%}
+.nav-link{
+  flex:1;min-height:clamp(52px,16vw,62px);gap:clamp(6px,2vw,10px);
+  border:1px solid #e4cd9ace;border-radius:40px;color:#ffedc8;
+  background:linear-gradient(125deg,#30271ce8,#100f0ef7 70%);
+  font-size:clamp(13px,3.8vw,15px);font-weight:500
+}
+.nav-link svg,.catalog .arrow{width:22px;height:22px;fill:none;stroke:#efd296;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.nav-link:is(:hover,:focus-visible),.both:is(:hover,:focus-visible){background:#382c1e;color:white}
 a,button{color:inherit;text-decoration:none;justify-content:center}
 svg{display:block;flex:none;width:26px;height:26px;fill:currentColor}
-nav a{width:44px;height:44px;border:1px solid #e4cd9a88;border-radius:50%;background:#090b0e66}
-nav a{width:88px;height:88px;box-shadow:0 4px 16px #0006}
-nav svg{width:52px;height:52px;color:#fff}
-nav a:last-child svg{width:55px;height:55px}
-main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;min-height:100svh;padding:5vh 0 calc(124px + env(safe-area-inset-bottom,0px))}
+main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;min-height:100%;padding:5svh 0 6px}
 section{min-width:0;grid-column:2;grid-row:1}
-small,figcaption,output{font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:500}
-small,output,em{color:#e4cd9a}
+figcaption,output{font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:500}
+output,em{color:#e4cd9a}
 h1 span,h1 em{display:block}
 h1 span{font-variant-numeric:lining-nums}
 h1 em{margin-top:.08em}
-h1{font:600 clamp(44px,5.6vw,82px)/1.19 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em;margin:22px 0}
+h1{font:600 clamp(44px,5.6vw,82px)/1.19 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em;margin:0 0 20px}
 em{font-weight:500}
 p{line-height:1.6;max-width:390px;text-wrap:pretty;text-shadow:0 1px 5px black}
 .quote{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#d6b46f,#f7dfaa 55%,#dfbc78);box-shadow:inset 0 0 0 1px #ffe9bd99,0 5px 18px #0003;color:#111318;font-size:15px;font-weight:500;border-radius:5px;padding:15px 16px;width:fit-content;margin-top:28px}
@@ -67,25 +84,196 @@ a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.gallery{scroll-behavior:smooth}}
 @media(max-width:760px){
 body::before{background-image:linear-gradient(#06070933,#06070988 62%,#06070966),url(assets/bg-servicios.webp)}
-main{display:flex;flex-direction:column;min-height:auto;padding:28px 0 calc(124px + env(safe-area-inset-bottom,0px));gap:16px;text-align:center}
+nav{right:max(5%,env(safe-area-inset-right,0px))}
+main{display:flex;flex-direction:column;min-height:auto;padding:clamp(14px,3svh,26px) 0 6px;gap:12px;text-align:center}
+main>div{width:100%}
 section{width:100%}
 figure{flex-basis:81%;height:clamp(185px,29svh,305px)}
 .gallery:after{content:"";flex:none;width:calc(19% - 12px)}
 .controls{margin-top:7px}
 figcaption{text-align:left;font-size:10px}
-h1{font-size:clamp(30px,11vw,56px);margin:10px 0}
-p{font-size:14px;margin:12px auto}
-.quote{margin:18px auto 0;width:100%}
+h1{font-size:clamp(30px,11vw,56px);margin:0}
+p{font-size:14px;margin:10px auto}
+.quote{margin:16px auto 0;width:100%}
+}
+/* Cada vista tiene su propio enlace y funciona con el botón Atrás. */
+.catalog,.to-home{display:none}
+.catalog:is(:target,:has(:target)){display:flex}
+.catalog:is(:target,:has(:target)) ~ nav .to-home{display:flex}
+.catalog:is(:target,:has(:target)) ~ nav .to-services,
+.catalog:is(:target,:has(:target)) ~ #inicio,
+.catalog:target .detail,
+.catalog:not(:target) .choice,
+.catalog:not(:target) .cards:not(:target) article:not(:target){display:none}
+.catalog:focus,.cards:focus,.catalog article:focus,#inicio:focus{outline:none}
+.catalog-body{width:min(90%,780px);padding:clamp(16px,4svh,42px) 0 6px;margin:auto}
+.catalog h2,.catalog h3{
+  margin:0;font:600 clamp(38px,6vw,68px)/1.12 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:-.025em;text-align:center;text-shadow:0 2px 10px #0009
+}
+.catalog h3{font-size:clamp(30px,3.3vw,38px);font-variant-numeric:lining-nums}
+.cards{display:flex;justify-content:center;gap:18px;margin-top:clamp(16px,3.3svh,32px)}
+.cards,.catalog article{scroll-margin-top:100px}
+.catalog article{
+  flex:1;min-width:0;max-width:390px;position:relative;border-radius:20px;
+  padding:24px;display:grid;align-items:center;justify-items:center;gap:14px;
+  background:radial-gradient(ellipse at 50% 0%,#bb8c452c,transparent 73%),#101011ee;
+  border:1px solid #e4cd9a85;box-shadow:0 10px 26px #05050740
+}
+.illustration{width:124px;height:102px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#efd397}
+.service-link{min-height:44px;width:100%;border-radius:inherit}
+.service-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.service-link:focus-visible{outline:none}
+.service-link:is(:hover,:focus-visible)::after{box-shadow:inset 0 0 0 2px #ffe2a3;background:#e4cd9a0c}
+.service-link .arrow{width:34px;height:22px}
+.both,.change{width:fit-content;margin-inline:auto;color:#f9e3b7;font-weight:500}
+.both{margin-top:clamp(18px,3.4svh,32px);border:1px solid #e4cd9ab0;border-radius:32px;padding:14px 28px;background:#151313e6}
+.change{min-height:44px;font-size:15px;text-shadow:0 1px 5px #000}
+.change:hover{color:white}
+.catalog:not(:target) .illustration{height:72px;width:90px}
+.examples{width:100%;align-self:end}
+.examples ul{margin:4px 0 18px;padding:0;list-style:none;font-size:15px;line-height:1.45}
+.examples li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e4cd9a2e}
+.examples li::before{content:"";flex:none;width:5px;height:5px;background:#e4cd9a;transform:rotate(45deg)}
+.service-quote{min-height:48px;font-size:14px;font-weight:500;color:#181511;background:linear-gradient(115deg,#dbbb7e,#f7dfaa);border-radius:7px}
+.service-quote .arrow{stroke:currentColor;width:18px}
+.service-quote:hover{filter:brightness(1.08)}
+@media(prefers-reduced-motion:no-preference){
+  .catalog-body{animation:reveal .3s ease-out}
+  .service-link .arrow{transition:transform .22s ease}
+  .service-link:is(:hover,:focus-visible) .arrow{transform:translateX(5px)}
+  @keyframes reveal{from{opacity:0;transform:translateY(8px)}}
+}
+@media(max-width:760px){
+  .catalog-body{max-width:440px}
+  .cards{flex-direction:column;gap:12px}
+  .catalog article{
+    max-width:none;flex:auto;grid-template-columns:auto 1fr auto;justify-items:start;
+    padding:clamp(14px,4vw,20px);gap:clamp(8px,2.6vw,14px);
+    background:radial-gradient(ellipse at 0 0,#bb8c452c,transparent 75%),#101011ef
+  }
+  .illustration{width:clamp(56px,19vw,82px);height:76px}
+  .catalog h3{font-size:clamp(23px,6.8vw,32px);text-align:left}
+  .service-link .arrow{width:24px}
+  .catalog:not(:target) .illustration{height:46px;width:55px}
+  .catalog:not(:target) .cards{margin-top:10px}
+  .examples{grid-column:1/-1}
+  .examples ul{margin:0 0 10px;font-size:14px}
+  .examples li{padding:6px 0}
+}
+@media(max-height:760px){
+  .catalog-body{padding-top:10px}
+  .catalog:not(:target) article{padding:12px 16px;gap:8px}
+  .examples li{padding:4px 0}
+}
+@media(max-height:685px){
+  body{--bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:760px) and (max-height:650px){
+  main{padding-top:12px;gap:8px}
+  figure{height:clamp(140px,25svh,176px)}
+  h1{font-size:clamp(30px,min(11vw,6.4svh),56px)}
+  p{margin:8px auto}
+  .quote{margin-top:12px}
+}
+@media(max-height:500px){
+  body{--social:60px;--bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  .nav-link{min-height:50px}
+  nav{width:min(90%,332px)}
 }
 </style>
 </head>
 <body>
-<nav aria-label="Contacto">
+<div class="page catalog" id="servicios" role="main" aria-label="Servicios" tabindex="-1">
+  <div class="catalog-body">
+    <h2 class="choice">Elige un <em>servicio</em></h2>
+    <a class="change detail" href="#servicios">
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+      Cambiar servicio
+    </a>
+    <div class="cards" id="ambos" role="group" aria-label="Servicios disponibles" tabindex="-1">
+      <article id="impresion-3d" aria-labelledby="print-title" tabindex="-1">
+        <svg class="illustration" viewBox="0 0 120 100" aria-hidden="true">
+          <path fill="#261f18" d="m9 71 51-20 51 20v6L60 97 9 77Z"/>
+          <path d="m9 71 51 20 51-20M60 91v6"/>
+          <path fill="#513d24" d="m32 51 28-11 28 11v18L60 80 32 69Z"/>
+          <path fill="#e5c68e" d="m32 51 28-11 28 11-28 11Z"/>
+          <path d="M60 62v18M32 57l28 11 28-11M32 63l28 11 28-11"/>
+          <path stroke="#fff3cf" d="M60 48 48 53M60 48V33"/>
+          <path fill="#b68d50" d="M50 24h20l-7 10h-6Z"/>
+          <path fill="#211f1b" d="M46 4h28v12H46zM42 16h36v9H42z"/>
+          <path d="M52 10h16M49 20h22"/>
+        </svg>
+        <h3 id="print-title">Impresión 3D</h3>
+        <a class="service-link choice" href="#impresion-3d" aria-labelledby="print-title">
+          <svg class="arrow" viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11h32M23 2q4 7 10 9-6 2-10 9"/></svg>
+        </a>
+        <div class="examples detail">
+          <ul>
+            <li>Figuras y llaveros personalizados</li>
+            <li>Bases y soportes a medida</li>
+            <li>Letras y logotipos en relieve</li>
+          </ul>
+          <a class="service-quote" href="https://wa.me/524423697248?text=%C2%A1Hola%2C%20S%26C!%20Me%20gustar%C3%ADa%20cotizar%20una%20impresi%C3%B3n%203D." aria-label="Cotizar impresión 3D por WhatsApp">
+            Cotizar por WhatsApp
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+        </div>
+      </article>
+      <article id="grabado-laser" aria-labelledby="laser-title" tabindex="-1">
+        <svg class="illustration" viewBox="0 0 120 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="glow">
+              <stop stop-color="#fff4bd"/><stop offset="1" stop-color="#e4ad47" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path fill="#261f18" d="m9 71 51-20 51 20v6L60 97 9 77Z"/>
+          <path fill="#513d24" d="m9 71 51-20 51 20-51 20Z"/>
+          <path d="M60 91v6m-35-26 35 14 35-14M39 71l11-4 10 4"/>
+          <path fill="#211f1b" d="M47 4h26v19H47zM43 23h34v6H43z"/>
+          <path fill="#b68d50" d="M49 29h22l-7 11h-8Z"/>
+          <path d="M53 9v9m7-9v9m7-9v9"/>
+          <circle cx="60" cy="71" r="18" fill="url(#glow)" stroke="none"/>
+          <path stroke="#fff6ce" stroke-width="2" d="M60 40v31m-5-7-8-10m18 11 10-12m-6 16 10-3M60 75v4"/>
+          <path fill="#fffae3" stroke="none" d="m60 61 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/>
+        </svg>
+        <h3 id="laser-title">Grabado láser</h3>
+        <a class="service-link choice" href="#grabado-laser" aria-labelledby="laser-title">
+          <svg class="arrow" viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11h32M23 2q4 7 10 9-6 2-10 9"/></svg>
+        </a>
+        <div class="examples detail">
+          <ul>
+            <li>Placas con tu logotipo</li>
+            <li>Regalos con nombres y fechas</li>
+            <li>Letreros personalizados</li>
+          </ul>
+          <a class="service-quote" href="https://wa.me/524423697248?text=%C2%A1Hola%2C%20S%26C!%20Me%20gustar%C3%ADa%20cotizar%20un%20grabado%20l%C3%A1ser." aria-label="Cotizar grabado láser por WhatsApp">
+            Cotizar por WhatsApp
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+        </div>
+      </article>
+    </div>
+    <a class="both choice" href="#ambos">Ver ambos
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+    </a>
+  </div>
+</div>
+
+<nav aria-label="Servicios y contacto">
+<a class="nav-link to-services" href="#servicios">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+  Ver servicios
+</a>
+<a class="nav-link to-home" href="#inicio">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+  Inicio
+</a>
 <a href="https://wa.me/524423697248?text=%C2%A1Hola%2C%20S%26C!%20Tengo%20una%20idea%20y%20me%20gustar%C3%ADa%20cotizarla." aria-label="WhatsApp"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
 <a href="https://www.instagram.com/sycsolutions_mx/" aria-label="Instagram"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
 </nav>
 
-<div class="page">
+<div class="page" id="inicio" tabindex="-1">
 <main>
 <section aria-label="Trabajos de S&amp;C">
 <div class="gallery" tabindex="0" role="group" aria-label="Fotos de proyectos">
@@ -98,7 +286,6 @@ p{font-size:14px;margin:12px auto}
 <div class="controls"><output>01 / 05</output><div class="arrows"><button data-step="-1" aria-label="Foto anterior" disabled><svg viewBox="0 0 36 20" aria-hidden="true"><path d="M34 10H2M12 2Q8 7 2 10Q8 13 12 18"/></svg></button><button data-step="1" aria-label="Foto siguiente"><svg viewBox="0 0 36 20" aria-hidden="true"><path d="M2 10H34M24 2Q28 7 34 10Q28 13 24 18"/></svg></button></div></div>
 </section>
 <div>
-<small>San Luis Potosí · México</small>
 <h1><span>Impresión 3D</span><em>y grabado láser</em></h1>
 <p>Cuéntanos tu idea o mándanos una foto. Nosotros le damos forma.</p>
 <a class="quote" href="https://wa.me/524423697248?text=%C2%A1Hola%2C%20S%26C!%20Tengo%20una%20idea%20y%20me%20gustar%C3%ADa%20cotizarla."><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
