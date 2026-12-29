@@ -40,9 +40,18 @@ h1{font:600 clamp(44px,5.6vw,82px)/1.19 'Cormorant Garamond',Georgia,serif;lette
 em{font-weight:500}
 p{line-height:1.6;max-width:390px;text-wrap:pretty;text-shadow:0 1px 5px black}
 .quote{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#d6b46f,#f7dfaa 55%,#dfbc78);box-shadow:inset 0 0 0 1px #ffe9bd99,0 5px 18px #0003;color:#111318;font-size:15px;font-weight:500;border-radius:5px;padding:15px 16px;width:fit-content;margin-top:28px}
-.quote .water{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.quote>svg:first-child,.quote span{position:relative;z-index:1}
-@media(prefers-reduced-motion:reduce){.quote .water{display:none}}
+.quote .current{position:absolute;inset:0 auto 0 0;width:200%;height:100%;pointer-events:none;animation:flow 2.2s linear infinite}
+.quote .current svg{width:100%;height:100%;animation:swell 1.6s ease-in-out infinite alternate;transform-origin:bottom}
+.quote .back{animation-duration:3.3s}
+.quote .front{animation-duration:1.7s}
+.quote .front svg{animation-delay:-1s}
+.quote>svg,.quote span{position:relative;z-index:1}
+@keyframes flow{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes swell{from{transform:scaleY(.75)}to{transform:scaleY(1.08)}}
+@media(prefers-reduced-motion:reduce){
+  .quote .current{animation-duration:7s;opacity:.65}
+  .quote .current svg{animation:none}
+}
 @media(prefers-reduced-motion:no-preference){
   .arrows svg{transition:transform .25s ease}
   .arrows button:enabled:is(:hover,:focus-visible) svg{transform:translateX(4px)}
@@ -102,26 +111,9 @@ p{font-size:14px;margin:12px auto}
 <h1><span>Impresión 3D</span><em>y grabado láser</em></h1>
 <p>Cuéntanos tu idea o mándanos una foto. Nosotros le damos forma.</p>
 <a class="quote" href="https://wa.me/524423697248?text=%C2%A1Hola%2C%20S%26C!%20Tengo%20una%20idea%20y%20me%20gustar%C3%ADa%20cotizarla."><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-<svg class="water" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true">
-<g>
-  <animateTransform attributeName="transform" type="translate" from="-320 0" to="0 0" dur="4.3s" repeatCount="indefinite"/>
-  <path d="M0 26 c66 0 85 -17 134 -17 s75 17 112 17 h74 c66 0 85 -17 134 -17 s75 17 112 17 h74 v60 H0 Z" fill="#fff0bb99" stroke="#ffefb9" stroke-width="1" stroke-linejoin="round">
-    <animate attributeName="d" dur="2.6s" repeatCount="indefinite" values="M0 26 c66 0 85 -17 134 -17 s75 17 112 17 h74 c66 0 85 -17 134 -17 s75 17 112 17 h74 v60 H0 Z;M0 30 c66 0 106 -23 155 -23 s54 23 91 23 h74 c66 0 106 -23 155 -23 s54 23 91 23 h74 v60 H0 Z;M0 23 c66 0 75 -8 124 -8 s85 8 122 8 h74 c66 0 75 -8 124 -8 s85 8 122 8 h74 v60 H0 Z;M0 26 c66 0 85 -17 134 -17 s75 17 112 17 h74 c66 0 85 -17 134 -17 s75 17 112 17 h74 v60 H0 Z" calcMode="spline" keyTimes="0;0.333;0.667;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/>
-  </path>
-</g>
-<g>
-  <animateTransform attributeName="transform" type="translate" from="-320 0" to="0 0" dur="2.85s" repeatCount="indefinite"/>
-  <path d="M0 39 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 v60 H0 Z" fill="#d69432ac" stroke="#fff4ce" stroke-width="2" stroke-linejoin="round">
-    <animate attributeName="d" dur="1.95s" repeatCount="indefinite" values="M0 39 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 v60 H0 Z;M0 34 c58 0 102 -20 153 -20 c-12 4 5 24 54 24 c38 0 68 -4 113 -4 c58 0 102 -20 153 -20 c-12 4 5 24 54 24 c38 0 68 -4 113 -4 v60 H0 Z;M0 41 c72 0 124 -35 178 -35 c-35 9 -18 31 35 31 c36 0 62 4 107 4 c72 0 124 -35 178 -35 c-35 9 -18 31 35 31 c36 0 62 4 107 4 v60 H0 Z;M0 39 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 v60 H0 Z" calcMode="spline" keyTimes="0;0.333;0.667;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/>
-  </path>
-</g>
-<g>
-  <animateTransform attributeName="transform" type="translate" from="-320 0" to="0 0" dur="2.15s" repeatCount="indefinite"/>
-  <path d="M0 47 c65 0 97 -16 143 -16 s74 16 119 16 h58 c65 0 97 -16 143 -16 s74 16 119 16 h58 v60 H0 Z" fill="#ffdc8680" stroke="#ffeda680" stroke-width="1" stroke-linejoin="round">
-    <animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="M0 47 c65 0 97 -16 143 -16 s74 16 119 16 h58 c65 0 97 -16 143 -16 s74 16 119 16 h58 v60 H0 Z;M0 43 c65 0 120 -8 166 -8 s51 8 96 8 h58 c65 0 120 -8 166 -8 s51 8 96 8 h58 v60 H0 Z;M0 49 c65 0 79 -21 125 -21 s92 21 137 21 h58 c65 0 79 -21 125 -21 s92 21 137 21 h58 v60 H0 Z;M0 47 c65 0 97 -16 143 -16 s74 16 119 16 h58 c65 0 97 -16 143 -16 s74 16 119 16 h58 v60 H0 Z" calcMode="spline" keyTimes="0;0.333;0.667;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/>
-  </path>
-</g>
-</svg>
+<i aria-hidden="true" class="current back"><svg viewBox="0 0 640 56" preserveAspectRatio="none"><path d="M0 26 c66 0 85 -17 134 -17 s75 17 112 17 h74 c66 0 85 -17 134 -17 s75 17 112 17 h74 v60 H0 Z" fill="#fff0bd" stroke="#ffe69a" stroke-width="2.5"/></svg></i>
+<i aria-hidden="true" class="current crest"><svg viewBox="0 0 640 56" preserveAspectRatio="none"><path d="M0 39 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 c72 0 117 -30 166 -30 c-26 7 -7 30 48 30 c36 0 61 0 106 0 v60 H0 Z" fill="#d49129" stroke="#fffbe0" stroke-width="2.5"/></svg></i>
+<i aria-hidden="true" class="current front"><svg viewBox="0 0 640 56" preserveAspectRatio="none"><path d="M0 47 c65 0 97 -16 143 -16 s74 16 119 16 h58 c65 0 97 -16 143 -16 s74 16 119 16 h58 v60 H0 Z" fill="#ffdc82" stroke="#ffe69a" stroke-width="2.5"/></svg></i>
 <span>Cotizar por WhatsApp</span></a>
 </div>
 </main>
