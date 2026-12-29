@@ -13,20 +13,18 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0b0e;color:#f4f1ea;font:400 16px Inter,Arial,sans-serif}
-.scene,body:before{position:fixed;inset:0;background:center/cover no-repeat;z-index:-2;opacity:0;transition:opacity .65s}
-.active{opacity:1}
-.car{background-image:url(assets/hero-bg.webp);background-position:center 80%}
-.house{background-image:url(assets/bg-servicios.webp)}
-.water{background-image:url(assets/bg-contacto.webp)}
-body:before{content:"";opacity:1;z-index:-1;background:linear-gradient(100deg,#08090ce8,#08090c55 80%,#08090c88)}
-header,main{width:min(90%,1140px);margin:auto}
-header,nav,.controls,a,button{display:flex;align-items:center;gap:12px}
-header{justify-content:space-between;height:88px;border-bottom:1px solid #e4cd9a55}
-header img{width:108px;height:68px;object-fit:contain}
+body{isolation:isolate;min-height:100vh;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;min-height:100lvh;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,#08090ca8,#08090c38),url(assets/bg-servicios.webp) center/cover no-repeat}
+main{width:min(90%,1140px);margin:auto}
+nav,.controls,a,button{display:flex;align-items:center;gap:12px}
+nav{position:fixed;z-index:10;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+nav a:first-child{background:#096b46;color:white;border-color:#ffffff88}
+nav a:last-child{background:linear-gradient(35deg,#bf4916,#b51c65,#673da7);color:white;border-color:#ffffff88}
 a,button{color:inherit;text-decoration:none;justify-content:center}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 nav a,button{width:44px;height:44px;border:1px solid #e4cd9a88;border-radius:50%;background:#090b0e66}
-main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;min-height:calc(100svh - 88px);padding:5vh 0}
+main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;min-height:100svh;padding:5vh 0 calc(88px + env(safe-area-inset-bottom,0px))}
 section{min-width:0;grid-column:2;grid-row:1}
 small,figcaption,output{font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:500}
 small,output,em{color:#e4cd9a}
@@ -45,13 +43,9 @@ button{cursor:pointer;font:24px Arial}
 button:disabled{opacity:.4;cursor:default}
 a:hover,button:enabled:hover{background:#c8a96a;color:#090b0e}
 @media(prefers-reduced-motion:no-preference){.gallery{scroll-behavior:smooth}}
-@media(prefers-reduced-motion:reduce){.scene{transition:none}}
 @media(max-width:760px){
-.car{background-image:url(assets/hero-bg-movil.webp)}
-body:before{background:linear-gradient(#06070999,#06070955 35%,#060709bc 70%,#060709dc)}
-header{height:68px}
-header img{height:54px;width:86px}
-main{display:flex;flex-direction:column;min-height:auto;padding:18px 0 32px;gap:16px;text-align:center}
+body::before{background-image:linear-gradient(#06070933,#06070988 62%,#06070966),url(assets/bg-servicios.webp)}
+main{display:flex;flex-direction:column;min-height:auto;padding:28px 0 calc(90px + env(safe-area-inset-bottom,0px));gap:16px;text-align:center}
 section{width:100%}
 figure{flex-basis:81%;height:clamp(185px,29svh,305px)}
 .gallery:after{content:"";flex:none;width:calc(19% - 12px)}
@@ -64,9 +58,6 @@ p{font-size:14px;margin:12px auto}
 </style>
 </head>
 <body>
-<div class="scene car active"></div><div class="scene house"></div><div class="scene water"></div>
-<header>
-<img src="assets/logo.svg" alt="S&amp;C Solutions">
 <nav aria-label="Contacto">
 <a href="https://wa.me/524423697248?text=Hola%2C%20S%26C.%20Quiero%20cotizar%20un%20proyecto%20personalizado.%20%C2%BFLes%20puedo%20enviar%20mi%20referencia%3F" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M20.2 11.8a8.2 8.2 0 0 1-12.2 7.1L3.5 20l1.2-4.3a8.2 8.2 0 1 1 15.5-3.9Z"/>
@@ -78,7 +69,7 @@ p{font-size:14px;margin:12px auto}
       <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
     </svg></a>
 </nav>
-</header>
+
 <main>
 <section aria-label="Trabajos de S&amp;C">
 <div class="gallery" tabindex="0" role="group" aria-label="Fotos de proyectos">
